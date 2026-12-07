@@ -319,6 +319,7 @@ Datetime fields from SKALE Admin are returned as Unix timestamps.
 * Append `?_no_cache=1` from the node itself to force a cold fetch. Remote callers are ignored.
 * `X-Cache-Age` gives the age in seconds of a cached response, and is absent when fetched live.
 * Non-200 upstream responses are wrapped with the message in `error` and retain the upstream HTTP status.
+* A check that skale-admin does not answer in time returns `504`.
 
 ### License
 

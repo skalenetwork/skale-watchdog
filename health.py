@@ -110,6 +110,9 @@ def fetch(route: Route, read_timeout: int) -> Outcome:
     url = f'http://127.0.0.1:{UPSTREAM_PORT}{route.upstream}'
     try:
         response = requests.get(url, timeout=(UPSTREAM_CONNECT_TIMEOUT, read_timeout))
+    except requests.ReadTimeout:
+        logger.error('Request to %s timed out', route.upstream)
+        return Failure(504, f'Request to {route.upstream} timed out', True)
     except Exception:
         logger.error('Could not connect to %s', route.upstream)
         return Failure(400, f'Could not connect to {route.upstream}', False)

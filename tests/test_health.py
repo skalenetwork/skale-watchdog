@@ -83,10 +83,20 @@ def test_fetch_missing_payload() -> None:
     assert outcome == Failure(400, f'No data found in response from {HARDWARE.upstream}', True)
 
 
-def test_fetch_connection_error_is_unanswered() -> None:
-    with mock.patch('health.requests.get', side_effect=requests.exceptions.ConnectionError):
+@pytest.mark.parametrize('error', [requests.ConnectionError, requests.ConnectTimeout])
+def test_fetch_connection_error_is_unanswered(error: type[requests.RequestException]) -> None:
+    with mock.patch('health.requests.get', side_effect=error):
         outcome = fetch(HARDWARE, 1)
     assert outcome == Failure(400, f'Could not connect to {HARDWARE.upstream}', False)
+
+
+def test_read_timeout_replaces_last_good() -> None:
+    store(HARDWARE, Ok({'cpu': 4}))
+    with mock.patch('health.requests.get', side_effect=requests.ReadTimeout):
+        store(HARDWARE, fetch(HARDWARE, 1))
+    assert health.CACHE[HARDWARE].outcome == Failure(
+        504, f'Request to {HARDWARE.upstream} timed out', True
+    )
 
 
 def test_fetch_non_json_body_is_answered() -> None:
